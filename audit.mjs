@@ -1,0 +1,15 @@
+import fs from 'fs';
+const c = fs.readFileSync('lib/data/products.ts', 'utf8');
+const cats = c.match(/category: "([^"]+)"/g) || [];
+const counts = {};
+cats.forEach(m => { const k = m.split('"')[1]; counts[k] = (counts[k] || 0) + 1; });
+console.log('Category counts:', JSON.stringify(counts, null, 2));
+const prices = c.match(/price: ([\d.]+)/g) || [];
+const nums = prices.map(p => parseFloat(p.split(': ')[1])).sort((a, b) => a - b);
+console.log('Total products:', prices.length);
+console.log('Lowest 5 prices:', nums.slice(0, 5));
+console.log('Has Variant 2/3:', c.includes('Variant 2') || c.includes('Variant 3'));
+console.log('Has 30-day:', c.includes('30-day'));
+const allUnavail = c.match(/available: false/g) || [];
+const allAvail = c.match(/available: true/g) || [];
+console.log('Available variants:', allAvail.length, 'Unavailable:', allUnavail.length);
